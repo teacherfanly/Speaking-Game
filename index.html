@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speaking Game 🎤</title>
+
+<style>
+body {
+    font-family: 'Comic Sans MS', cursive;
+    background: #f0f8ff;
+    text-align: center;
+    padding: 20px;
+}
+
+.game-container {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 500px;
+    margin: auto;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.emoji-display {
+    font-size: 100px;
+}
+
+.score {
+    font-size: 24px;
+    color: orange;
+    font-weight: bold;
+}
+
+button {
+    padding: 12px 20px;
+    font-size: 18px;
+    margin-top: 10px;
+    border-radius: 10px;
+    border: none;
+    background: #4CAF50;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #45a049;
+}
+
+.message {
+    font-size: 20px;
+    margin: 15px;
+    min-height: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+    <h1>🎤 Speaking Game</h1>
+    <div class="score" id="scoreDisplay">Score: 0 ⭐</div>
+
+    <div class="emoji-display" id="emojiDisplay">🎒</div>
+    <h2>What's this? 🤔</h2>
+
+    <div class="message" id="feedback">Click 🎤 and speak!</div>
+
+    <button onclick="startListening()">🎤 Speak</button>
+</div>
+
+<script>
+const vocab = [
+    { word: "bag", emoji: "🎒" },
+    { word: "ruler", emoji: "📏" },
+    { word: "desk", emoji: "🪑" },
+    { word: "notebook", emoji: "📓" },
+    { word: "pen", emoji: "🖊️" },
+    { word: "pencil", emoji: "✏️" },
+    { word: "rubber", emoji: "🧼" },
+    { word: "chair", emoji: "🪑" },
+    { word: "book", emoji: "📖" },
+    { word: "pencil case", emoji: "👝" }
+];
+
+let currentStep = 0;
+let score = 0;
+let waitingForFullSentence = false;
+
+const emojiDisplay = document.getElementById("emojiDisplay");
+const feedback = document.getElementById("feedback");
+const scoreDisplay = document.getElementById("scoreDisplay");
+
+// 🎤 Speech Recognition
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = new SpeechRecognition();
+
+recognition.lang = "en-US";
+
+// Start listening
+function startListening() {
+    feedback.innerHTML = "🎤 Listening...";
+    recognition.start();
+}
+
+// When user speaks
+recognition.onresult = function(event) {
+    let speech = event.results[0][0].transcript.toLowerCase();
+    feedback.innerHTML = "You said: <b>" + speech + "</b>";
+    checkAnswer(speech);
+};
+
+// Check answer
+function checkAnswer(input) {
+    let target = vocab[currentStep].word;
+    let full = "it is a " + target;
+
+    if (waitingForFullSentence) {
+        if (input === full) {
+            feedback.innerHTML = "Great! ⭐ It is a " + target + "!";
+            score++;
+            waitingForFullSentence = false;
+            nextRound();
+        } else {
+            feedback.innerHTML = "Try again 😊 Say: It is a " + target;
+        }
+    } else {
+        if (input === full) {
+            feedback.innerHTML = "Excellent! ⭐";
+            score++;
+            nextRound();
+        } else if (input === target) {
+            feedback.innerHTML = "Good! Say: It is a " + target;
+            waitingForFullSentence = true;
+        } else {
+            feedback.innerHTML = "Nice try 😊 It is a " + target + ". Say: It is a " + target;
+            waitingForFullSentence = true;
+        }
+    }
+
+    scoreDisplay.innerText = "Score: " + score + " ⭐";
+}
+
+// Next round
+function nextRound() {
+    currentStep++;
+
+    if (currentStep < vocab.length) {
+        setTimeout(() => {
+            emojiDisplay.innerText = vocab[currentStep].emoji;
+            feedback.innerHTML = "Click 🎤 and speak!";
+        }, 1000);
+    } else {
+        setTimeout(() => {
+            document.body.innerHTML = "<h1>🎉 Well Done! 🎉</h1><h2>Score: " + score + " ⭐</h2>";
+        }, 1000);
+    }
+}
+</script>
+
+</body>
+</html>
